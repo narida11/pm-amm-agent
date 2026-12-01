@@ -74,7 +74,11 @@ function loadEvidence() {
       const e = JSON.parse(t);
       if (!e.marketPda) continue;
       if (e.type === "resolution") resolutions[e.marketPda] = e;
-      else byPda[e.marketPda] = e;
+      // Hanya baris bukti siklus pasar (ada fairValue/spot) yang jadi evidence.
+      // Baris non-pasar seperti "skipped-open" membawa marketPda yang sama dengan
+      // pasar terakhir tapi tanpa field bukti — bila disimpan di sini ia menimpa
+      // bukti asli dan render (ev.sigma.toFixed) crash. Abaikan baris semacam itu.
+      else if (e.fairValue != null || e.spot != null) byPda[e.marketPda] = e;
     } catch (_) {
       /* skip malformed line */
     }
