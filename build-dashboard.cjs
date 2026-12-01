@@ -64,23 +64,26 @@ const explorerAddr = (pda) => `https://explorer.solana.com/address/${pda}?cluste
 
 function loadEvidence() {
   const byPda = {};
+  const resolutions = {};
   const p = path.join(DIR, "evidence-log.jsonl");
-  if (!fs.existsSync(p)) return byPda;
+  if (!fs.existsSync(p)) return { evidence: byPda, resolutions };
   for (const line of fs.readFileSync(p, "utf8").split("\n")) {
     const t = line.trim();
     if (!t) continue;
     try {
       const e = JSON.parse(t);
-      if (e.marketPda) byPda[e.marketPda] = e;
+      if (!e.marketPda) continue;
+      if (e.type === "resolution") resolutions[e.marketPda] = e;
+      else byPda[e.marketPda] = e;
     } catch (_) {
       /* skip malformed line */
     }
   }
-  return byPda;
+  return { evidence: byPda, resolutions };
 }
 
 async function main() {
-  const evidenceByPda = loadEvidence();
+  const { evidence: evidenceByPda, resolutions: resolutionByPda } = loadEvidence();
   const pdas = [...new Set([...KNOWN_MARKETS, ...Object.keys(evidenceByPda)])];
 
   const conn = new Connection(RPC, "confirmed");
@@ -114,10 +117,11 @@ async function main() {
         resolved: Boolean(m.resolved),
         initialPriceBps: Number(m.initialPriceBps),
         evidence: ev,
+        resolution: resolutionByPda[pda] || null,
         note,
       });
     } catch (e) {
-      markets.push({ pda, ok: false, error: e.message, evidence: ev, note });
+      markets.push({ pda, ok: false, error: e.message, evidence: ev, resolution: resolutionByPda[pda] || null, note });
     }
   }
   // Newest market first.
@@ -165,6 +169,17 @@ async function main() {
         : mk.note
           ? `<div class="evidence"><h4>What the agent did</h4><p><strong>Action:</strong> ${esc(mk.note.action)}</p><p><strong>Why:</strong> ${esc(mk.note.reason)}</p></div>`
           : "";
+      const res = mk.resolution;
+      const resBlock = res
+        ? `<div class="evidence">
+    <h4>Final result — resolved &amp; claimed</h4>
+    <ul>
+      <li>Outcome: <strong>${esc(String(res.outcome).toUpperCase())} wins</strong> — SOL settled at <strong>$${esc(res.settlingPrice)}</strong> vs strike $${esc(res.strike)} (${esc(res.settlingPriceDetail)})</li>
+      <li>Agent put in ${esc(res.outlayMUsdc)} mUSDC (LP seed + correction trade) and recovered <strong>${esc(res.recoveredMUsdc)} mUSDC</strong> → realised PnL <strong>${esc(res.pnlMUsdc)} mUSDC</strong></li>
+      <li>Resolution tx: <a href="https://explorer.solana.com/tx/${esc(res.signatures.resolve)}?cluster=devnet">${esc(res.signatures.resolve.slice(0, 12))}…</a> · Claim tx: <a href="https://explorer.solana.com/tx/${esc(res.signatures.redeemPair)}?cluster=devnet">${esc(res.signatures.redeemPair.slice(0, 12))}…</a></li>
+    </ul>
+  </div>`
+        : "";
       return `<section class="card">
   <div class="cardhead">
     <h3>${esc(mk.name)}</h3>
@@ -179,6 +194,7 @@ async function main() {
   </div>
   <p class="times">Opened ${fmtTs(mk.startTs)} · Ends ${fmtTs(mk.endTs)}</p>
   ${evBlock}
+  ${resBlock}
   <p><a class="trade" href="${APP_URL}" target="_blank" rel="noopener">Trade on the pm-AMM app →</a></p>
 </section>`;
     })

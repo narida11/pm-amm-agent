@@ -73,3 +73,17 @@ wajar, dagangkan sisanya".
   karena σ·√T 1 jam hanya ±0,68% sementara jarak strike ±2,4%. Untuk demo yang lebih hidup,
   pertimbangkan horizon lebih panjang (mis. 24 jam) atau strike lebih rapat di siklus berikutnya.
 - Semua DEVNET. `run-market.cjs`/`index.cjs` tidak diubah; tidak ada wallet baru.
+
+## Resolusi & Klaim — HASIL FINAL (1 Des ±17.20 WIB)
+
+Pasar "SOL > $75 pada 16:53 WIB" (`EmQXr2pyNwKQfkjkcuAc6EwUFCCyAwcCXZuQ8Jzp6mD7`) di-resolve dan diklaim sampai tuntas oleh `resolve-market.cjs`.
+
+- **Harga penentu:** SOL = **$73,46** pada 16:53 WIB (09:53 UTC) — Kraken SOLUSD OHLC 1 menit (candle 09:53Z: open 73,50 / high 73,51 / low 73,46 / close 73,46). Rentang 1 jam penuh 73,31–73,69, jauh di bawah strike $75 → **NO menang** (winningSide on-chain = 2).
+- **Transaksi (semua finalized, err=null):**
+  - resolveMarket(no): `JPfsdzk9Ghx73e1xfBSbE1unaU7MgvDNbTwnK9hSdoLtwk1xWEs5xZskvZ8nhVQpoVpuKFTzERKdSQMaKP5Smc4`
+  - claimLpResiduals: `GWbgWjsMTJAMr2UtHu6Do2m2GQ18hcmY6Xxw7uRHNskokRpk2ivsW8qFYyKuz1qVXPrQ125TKfHdiU1QAjGxqHa` → wallet menerima residual LP 54,9 YES + 49,96 NO (di atas 4,936653 NO dari swap koreksi → total 54,9 NO).
+  - redeemPair(54.899999 pasang): `2rtxL291zLG3XGLtynVkJ5KEG6Ajh92JNxYzELYRxgHZRM1D9C2gcCYUa4peZy1b5F9J8h9oXQtiqjTzY4cEppzw` → +54,899999 mUSDC. Sesudah itu tidak ada sisa token menang, jadi claimWinnings tidak diperlukan.
+  - withdrawLiquidity ditolak program (simulasi gagal) — dan memang tidak ada lagi nilai di balik LP shares: vault pasar tersisa 0,000001 mUSDC (debu 1 raw unit), unclaimed excess = 0. Semua nilai yang bisa diklaim sudah keluar lewat residuals + redeemPair.
+- **Hasil final pasar ini:** keluar 55 mUSDC (seed LP 50 + beli NO 5) → kembali **54,899999 mUSDC** → **PnL terealisasi −0,100001 mUSDC (± −0,10)**. Posisi NO agen menang sesuai nilai wajar; selisih kecilnya adalah biaya/gesekan pool.
+- **Saldo wallet:** sebelum resolve 0,94137305 SOL · 890,1 mUSDC → sesudah **0,94135805 SOL · 944,999999 mUSDC** (fee 3 transaksi resolve run: 0,000015 SOL). Terhadap modal awal 1.000 mUSDC: sisa selisih 55,000001 mUSDC = 55 masih terkunci di pasar Hari 1 (`yABsQxCMnPMQ3j9ssut1S1WsaRfGPkk5JGvMsWxkqzG`) yang sengaja TIDAK di-resolve (tidak punya pertanyaan nyata) + rugi terealisasi pasar ini.
+- Siklus hidup pasar Hari 2 dengan demikian LENGKAP: buat → seed → dagang koreksi → resolve → klaim, semua terverifikasi on-chain.
