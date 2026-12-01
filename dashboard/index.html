@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agen Bukti pm-AMM — Evidence Dashboard (devnet)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top}
+th{background:#f2f2f2}.warn{background:#fff8e1;border:1px solid #e6c200;padding:1rem}</style>
+</head><body>
+<h1>Agen Bukti pm-AMM — Evidence Dashboard</h1>
+<p>Autonomous agent that creates prediction markets on pm-AMM PREDICT at its computed
+fair value, trades against market prices that deviate from it, and publishes every
+reason here. <strong>Devnet only — test money, no real funds.</strong></p>
+<p>Program: <code>GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y</code> · Agent wallet:
+<code>FkYLmaHxfmRVtrJWDgZAcr1X4EWASWWMB2q568QMvNUX</code> · Network: devnet</p>
+<p>Wallet after Day 2 cycle: <strong>0.9414 SOL · 890.1 mUSDC</strong>
+(started Day 2 at 0.9707 SOL · 945.05 mUSDC; out: 50 seed + 5 correction swap + fees/rent).</p>
+<h2>Markets</h2>
+<table><tr><th>Market (PDA)</th><th>Seed</th><th>Fair value YES</th><th>Market price</th>
+<th>Correction trade</th><th>Evidence (arithmetic)</th><th>Transactions</th></tr>
+<tr>
+    <td><a href="https://explorer.solana.com/address/EmQXr2pyNwKQfkjkcuAc6EwUFCCyAwcCXZuQ8Jzp6mD7?cluster=devnet">EmQXr2pyNwKQfkjkcuAc6EwUFCCyAwcCXZuQ8Jzp6mD7</a><br><small>SOL &gt; $75 pada 16:53 WIB</small></td>
+    <td>50 mUSDC<br><small>seed 100 bps (clamped to program minimum)</small></td>
+    <td>0.018%</td>
+    <td>1.00% → 0.53%</td>
+    <td>Beli NO 5 mUSDC (usdcToNo)</td>
+    <td><small>d = -3.5623 · σ√T = 0.006781 · spot $73.21 (source: coingecko) · vol kraken-ohlc-1440 (30 daily closes)</small></td>
+    <td><small><a href="https://explorer.solana.com/tx/5EkmDB3efLjWBKfrjC8SyopE6gVCFxbjrCKgnXDzguYCDTbXLPKP1kzkhAG6QyBP2JAyupR8G9ot2Cjp4LuuFyJd?cluster=devnet">5EkmDB3e…FyJd</a><br><a href="https://explorer.solana.com/tx/3qSsSwAyJgVj7qXo1qcgrpnxEtjkvZaDrUmDbQb59pYJPGwb7ZKCDd9zxJSW82eq4YnrR313ejWcYRvEDkjz1YK6?cluster=devnet">3qSsSwAy…1YK6</a></small></td>
+  </tr>
+<tr>
+    <td><a href="https://explorer.solana.com/address/yABsQxCMnPMQ3j9ssut1S1WsaRfGPkk5JGvMsWxkqzG?cluster=devnet">yABsQxCMnPMQ3j9ssut1S1WsaRfGPkk5JGvMsWxkqzG</a><br><small>Pasar pertama — SOL &gt; strike (Hari 1)</small></td>
+    <td>50 mUSDC<br><small>seed 5000 bps</small></td>
+    <td>— (not computed on Day 1)</td>
+    <td>50.00% → 53.03%</td>
+    <td>Beli YES 5 mUSDC</td>
+    <td><small>—</small></td>
+    <td><small>—</small></td>
+  </tr></table>
+<h2>How fair value is computed</h2>
+<p>For a binary market “price &gt; strike K at time T”: P(YES) = Φ(d),
+d = ln(S/K) / (σ·√T), with S = live spot, σ = realised annualised volatility from
+30 daily closes, T = time to expiry. Same Gaussian no-drift assumption as pm-AMM.
+Sources (no keys): spot Binance → CoinGecko → Kraken → Coinbase;
+vol Binance klines → Kraken OHLC → Coinbase candles → CoinGecko chart.</p>
+<div class="warn"><strong>Honest limits.</strong> (1) pm-AMM only accepts seed prices in
+[100, 9900] bps — a fair value below 100 bps opens at the boundary and the agent
+trades the remainder. (2) A 1-hour horizon with $5 strikes makes fair value almost
+always extreme (≈0% or ≈100%); a 24-hour horizon is under consideration for livelier
+markets. (3) Market resolution is still centralised and the program is unaudited —
+mainnet, when it comes, will be small by design.</div>
+<p><small>Generated from <code>evidence-log.jsonl</code> + <code>dashboard/markets.json</code>.
+Rebuild: <code>node dashboard/build-dashboard.cjs</code>. Hackathon: Solana Foundation
+“Perps and Prediction Markets”, Concept A — Agen Bukti pm-AMM. Submission closes
+5 Dec 21:00 UTC.</small></p>
+</body></html>

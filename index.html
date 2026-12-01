@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agen Bukti — Autonomous Evidence Agent on pm-AMM (devnet)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0e14; color: #e6e9ef; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
+  main { max-width: 880px; margin: 0 auto; padding: 2.2rem 1.1rem 3rem; }
+  h1 { font-size: 1.9rem; margin: 0 0 .3rem; }
+  h2 { margin-top: 2.4rem; border-bottom: 1px solid #232a38; padding-bottom: .35rem; }
+  .tagline { color: #9fb0c9; font-size: 1.05rem; margin-top: 0; }
+  .meta { color: #7c8aa0; font-size: .88rem; }
+  a { color: #6cb2ff; }
+  code { background: #161c28; padding: .1em .35em; border-radius: 4px; font-size: .86em; word-break: break-all; }
+  .card { background: #121722; border: 1px solid #232a38; border-radius: 12px; padding: 1.1rem 1.25rem; margin: 1.1rem 0; }
+  .card.unreadable { border-style: dashed; }
+  .cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .cardhead h3 { margin: 0; font-size: 1.2rem; }
+  .status { font-size: .78rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid #2e7d4f; color: #7fe0a8; }
+  .status.ended { border-color: #5a4a1f; color: #e6c86e; }
+  .pda { font-size: .85rem; word-break: break-all; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin: .9rem 0; }
+  .grid > div { background: #0d1119; border: 1px solid #1d2534; border-radius: 8px; padding: .6rem .75rem; }
+  .label { display: block; color: #8494ad; font-size: .75rem; margin-bottom: .25rem; }
+  .grid strong { font-size: 1.12rem; }
+  .times { color: #8494ad; font-size: .85rem; }
+  .evidence { background: #0d1119; border-left: 3px solid #3b82c4; border-radius: 0 8px 8px 0; padding: .6rem .9rem; margin: .8rem 0; }
+  .evidence h4 { margin: .2rem 0 .45rem; font-size: .95rem; }
+  .evidence ul { margin: 0; padding-left: 1.15rem; }
+  .evidence li { margin: .25rem 0; font-size: .92rem; }
+  .trade { font-weight: 600; }
+  .badge { color: #e6c86e; }
+  .warn { background: #171208; border: 1px solid #5a4a1f; border-radius: 10px; padding: .8rem 1rem; }
+  footer { margin-top: 2.6rem; color: #7c8aa0; font-size: .85rem; border-top: 1px solid #232a38; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agen Bukti — Evidence Agent</h1>
+  <p class="tagline">An autonomous evidence agent on pm-AMM: it prices prediction markets from fresh public data, opens them at its computed fair value, trades against prices that deviate from it, and publishes its reasoning for every decision.</p>
+  <p class="meta">Network: <strong>Solana devnet</strong> (test funds only) · pm-AMM program <code>GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y</code><br>
+  Agent wallet: <a href="https://explorer.solana.com/address/FkYLmaHxfmRVtrJWDgZAcr1X4EWASWWMB2q568QMvNUX?cluster=devnet"><code>FkYLmaHxfmRVtrJWDgZAcr1X4EWASWWMB2q568QMvNUX</code></a></p>
+
+  <h2>Agent balance (live at generation time)</h2>
+  <div class="grid">
+    <div><span class="label">SOL (devnet)</span><strong>0.9414 SOL</strong></div>
+    <div><span class="label">mUSDC (mock USDC, devnet)</span><strong>890.10 mUSDC</strong></div>
+  </div>
+
+  <h2>Markets created by the agent</h2>
+  <section class="card">
+  <div class="cardhead">
+    <h3>SOL &gt; $75 pada 16:53 WIB</h3>
+    <span class="status ended">Ended (awaiting resolution)</span>
+  </div>
+  <p class="pda"><a href="https://explorer.solana.com/address/EmQXr2pyNwKQfkjkcuAc6EwUFCCyAwcCXZuQ8Jzp6mD7?cluster=devnet">EmQXr2pyNwKQfkjkcuAc6EwUFCCyAwcCXZuQ8Jzp6mD7</a> · market id 1569709326288</p>
+  <div class="grid">
+    <div><span class="label">Market YES price (from on-chain reserves)</span><strong>0.53%</strong></div>
+    <div><span class="label">Agent fair value</span><strong>0.018%</strong></div>
+    <div><span class="label">Difference (market − fair value)</span><strong>+0.51 pts</strong></div>
+    <div><span class="label">Seed price</span><strong>1.00%</strong></div>
+  </div>
+  <p class="times">Opened 01/12/2026, 15:53:31 WIB · Ends 01/12/2026, 16:53:30 WIB</p>
+  <div class="evidence">
+    <h4>Evidence behind the agent's decision</h4>
+    <ul>
+      <li>Spot SOL at decision time: <strong>$73.21</strong> (source: coingecko)</li>
+      <li>Realised volatility σ: <strong>63.47% annualised</strong> from 30 daily closes (source: kraken-ohlc-1440)</li>
+      <li>d = ln(73.21/75) / (σ·√T) = <strong>-3.5623</strong> → fair value Φ(d) = <strong>0.018%</strong></li>
+      <li>Market opened at 1.00% (seed 100 bps, clamped to the program minimum of 100 bps because the fair value of 2 bps is below the allowed seed range)</li>
+      <li>Action: create_market(seed 100 bps, clamped dari nilai wajar 2 bps); swap koreksi usdcToNo 5 mUSDC melawan mispricing</li>
+      <li>Correction trade: 5 mUSDC → NO; market price after the trade: 0.53%</li>
+      <li>Decision logged 1/12/2026, 15.53.26 WIB in <code>evidence-log.jsonl</code></li>
+    </ul>
+  </div>
+  <p><a class="trade" href="https://pm-amm-devnet.vercel.app" target="_blank" rel="noopener">Trade on the pm-AMM app →</a></p>
+</section>
+<section class="card">
+  <div class="cardhead">
+    <h3>Quickstart 2026-12-01T08:50</h3>
+    <span class="status ended">Ended (awaiting resolution)</span>
+  </div>
+  <p class="pda"><a href="https://explorer.solana.com/address/yABsQxCMnPMQ3j9ssut1S1WsaRfGPkk5JGvMsWxkqzG?cluster=devnet">yABsQxCMnPMQ3j9ssut1S1WsaRfGPkk5JGvMsWxkqzG</a> · market id 243151786707782</p>
+  <div class="grid">
+    <div><span class="label">Market YES price (from on-chain reserves)</span><strong>53.03%</strong></div>
+    <div><span class="label">Agent fair value</span><strong>— (no model on Day 1)</strong></div>
+    <div><span class="label">Difference (market − fair value)</span><strong>—</strong></div>
+    <div><span class="label">Seed price</span><strong>50.00%</strong></div>
+  </div>
+  <p class="times">Opened 01/12/2026, 15:50:22 WIB · Ends 01/12/2026, 16:50:21 WIB</p>
+  <div class="evidence"><h4>What the agent did</h4><p><strong>Action:</strong> Created the market with a 50 mUSDC seed at 50% YES, then bought YES with 5 mUSDC.</p><p><strong>Why:</strong> Day 1 goal was proving the full create → trade flow on devnet. No fair-value model yet (the model arrived on Day 2), so the seed used the neutral 50% price. The YES price moved 50.00% → 53.03% after the buy.</p></div>
+  <p><a class="trade" href="https://pm-amm-devnet.vercel.app" target="_blank" rel="noopener">Trade on the pm-AMM app →</a></p>
+</section>
+
+  <h2>How the agent decides</h2>
+  <p>For a binary market “SOL price &gt; strike K at time T”, the agent uses the same Gaussian no-drift assumption pm-AMM itself is built on:</p>
+  <p><code>P(YES) = Φ(d),&nbsp; d = ln(S / K) / (σ · √T)</code></p>
+  <ul>
+    <li><strong>S</strong> — live SOL spot price from keyless public APIs (Binance → CoinGecko → Kraken → Coinbase, first success wins).</li>
+    <li><strong>σ</strong> — realised volatility: standard deviation of daily log returns over 30 daily closes, annualised (×√365), from public kline/OHLC endpoints.</li>
+    <li><strong>K, T</strong> — the strike is the next $5 step above spot; the horizon is 1 hour (on-chain minimum market duration is 300 s).</li>
+    <li>The market is seeded at the fair value. pm-AMM only accepts seed prices in [100, 9900] bps, so a fair value outside that range opens at the nearest boundary — and the agent then trades up to 5 mUSDC against the residual mispricing whenever it exceeds 0.5 points.</li>
+    <li>Every cycle appends one JSON line to <code>evidence-log.jsonl</code> (spot, σ, d, fair value, market price, action, market PDA) — the same log this dashboard is generated from.</li>
+  </ul>
+
+  <div class="warn"><strong>Honest limits.</strong> This is a devnet proof of concept: pm-AMM market resolution is still centralised, the program is unaudited, and all funds here are test funds. A 1-hour horizon with $5 strike steps makes fair values extreme (≈0% or ≈100%) most of the time — a 24-hour horizon is being evaluated for livelier markets. Any mainnet step, if it happens at all, will be deliberately small.</div>
+
+  <footer>
+    Generated 01/12/2026, 16:56:54 WIB by <code>build-dashboard.cjs</code> from live devnet reads + <code>evidence-log.jsonl</code>. Rebuild any time with <code>node build-dashboard.cjs</code>.<br>
+    Hackathon: Solana Foundation “Perps and Prediction Markets” — Concept A, Agen Bukti pm-AMM. Source: <a href="https://github.com/narida11/pm-amm-agent">github.com/narida11/pm-amm-agent</a>
+  </footer>
+</main>
+</body>
+</html>
