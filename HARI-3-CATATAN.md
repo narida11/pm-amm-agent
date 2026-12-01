@@ -89,6 +89,46 @@ Putaran berikutnya (sesudah 18:25 WIB) akan me-resolve pasar ini dari harga
 Kraken menit 18:25, mengklaim hasilnya, lalu membuka pasar jam berikutnya —
 tanpa campur tangan manual.
 
+## CACAT JADWAL 1 Des 18.21 WIB — pasar yatim + perbaikan
+
+Yang terjadi: putaran otomatis pertama (cron 18:21) berjalan **sebelum** pasar
+`2EDf…` berakhir (18:25:15). Langkah resolve dilewati dengan benar ("belum
+berakhir"), tetapi putaran tetap membuka pasar baru `5rN9…83W2e` — dan
+`agent-state.json` hanya melacak pasar terakhir, sehingga pasar `2EDf…`
+(55 mUSDC) lepas dari pantauan orkestrator dan tidak pernah di-resolve
+otomatis.
+
+**Resolve manual (1 Des ±19.23 WIB):** skrip sekali pakai
+`resolve-orphan-2edf.cjs` (pola `resolve-market.cjs`, DEVNET saja; pasar
+`yABsQx…`, `5rN9…`, dan `HY6U…` tidak disentuh):
+
+- Harga penentu: Kraken SOLUSD OHLC 1m candle 2026-12-01T11:25:00Z — open
+  73,68 / high 73,68 / low 73,61 / close **73,66** → jauh di bawah strike
+  $75 → **NO menang** (winningSide=2).
+- Tx (finalized, verifikasi on-chain independen via HTTP RPC):
+  - resolveMarket(no): `3e8ra6rVyTNgnrzfCr2bNpAHfdYTnHHfr7buS1UVnGnqYH9rsxP55wLLYE5GtHRGq8AhYQD9MTSHUsuqEZLYmGD4`
+  - claimLpResiduals: `2hwLrjPBAL9btoQXQ7qo7DK8nb11rBnvFdTZEnoiSAtpKVi9BQ9pDZKpEpxSVR1XCaoE1YtCS4DGPJ3eYFGUj96d`
+  - withdrawLiquidity: DILEWATI (simulasi gagal — sama seperti resolusi pasar
+    Hari 2 EmQX…: tidak ada nilai LP yang bisa ditarik sesudah residual
+    diklaim; seluruh nilai kembali lewat redeemPair)
+  - redeemPair(54899999): `r6n5Q7vtAMec86Cbb4zFSYWTYioG9RVLKXqFmuUtZaurWkmGQqGP3vdz6WMoV9F6becEpbocAQLMpPaEABi6SPj`
+  - claimWinnings: tidak diperlukan (YES=0, NO=0 sesudah redeemPair).
+- **PnL pasar: keluar 55 → kembali 54,899999 = −0,100001 mUSDC** (persis sama
+  dengan pasar Hari 2 — kalah gesekan, menang tebakan).
+- Saldo wallet sesudahnya (terverifikasi): **0,854916575 SOL ·
+  839,999998 mUSDC**. Baris `resolution` ditambahkan ke evidence-log.jsonl;
+  dashboard diregenerasi + commit/push `f421475`.
+
+**Perbaikan orkestrator (langkah b2, 1 Des ±19.24 WIB):** bila `lastMarket`
+ada, belum `resolved`, dan `now < endTsUnix`, putaran **TIDAK BOLEH** membuka
+pasar baru — tulis baris `{"type":"skipped-open", ...}` ke evidence-log.jsonl,
+regenerasi dashboard + push, cetak ringkasan, dan akhiri putaran. Putaran
+berikutnya (sesudah pasar berakhir) yang me-resolve lalu membuka pasar baru.
+Tidak ada ambang/model/klaim yang diubah. Verifikasi: `node --check
+agent-hourly.cjs` OK; dry-run logika guard terhadap `agent-state.json` asli
+(pasar HY6U… berakhir 20:21:33 WIB) → `skipped-open` dengan benar, dan kasus
+uji pasar-sudah-berakhir → lanjut resolve dengan benar.
+
 Perintah menjalankan manual kapan pun:
 
 ```bash

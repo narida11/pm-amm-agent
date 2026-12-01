@@ -6,6 +6,10 @@
 //      tentukan harga SOL penentu dari Kraken OHLC 1m pada menit endTs,
 //      resolve + klaim (residual LP -> withdraw -> redeemPair -> claimWinnings),
 //      tulis baris "resolution" ke evidence-log.jsonl
+//   b2. bila pasar sebelumnya BELUM berakhir: JANGAN buka pasar baru pada putaran
+//      ini — tulis baris "skipped-open" dan akhiri putaran (perbaikan 1 Des 19.2x:
+//      run 18:21 membuka pasar baru sebelum pasar 18:25 berakhir sehingga pasar
+//      18:25 menjadi yatim dan harus di-resolve manual)
 //   c. bila saldo mUSDC < 120: klaim faucet pm-AMM (mUSDC saja);
 //      bila sesudah itu saldo < 55: tulis baris "skipped" dan akhiri tanpa pasar baru
 //   d. jalankan siklus baru sebagai child process: node agent-cycle.cjs
@@ -349,6 +353,37 @@ async function main() {
     console.log("pasar sebelumnya sudah resolved — lewati langkah resolve");
   } else {
     console.log("belum ada pasar sebelumnya di agent-state.json — lewati langkah resolve");
+  }
+
+  // --- (b2) JANGAN buka pasar baru bila pasar sebelumnya belum berakhir ---
+  // Perbaikan 1 Des 19.24 WIB: run 18:21 membuka pasar baru sebelum pasar 18:25
+  // berakhir, sehingga pasar 18:25 lepas dari pantauan state (menjadi pasar yatim
+  // yang harus di-resolve manual). Bila pasar terakhir belum berakhir, putaran ini
+  // hanya menunggu: lewati pembukaan pasar, dan biarkan putaran berikutnya
+  // (sesudah pasar berakhir) yang me-resolve lalu membuka pasar baru.
+  if (state.lastMarket && !state.lastMarket.resolved) {
+    const nowUnix = Math.floor(Date.now() / 1000);
+    if (nowUnix < state.lastMarket.endTsUnix) {
+      const reason = `skipped-open: last market not ended (${state.lastMarket.pda}, endTs ${new Date(state.lastMarket.endTsUnix * 1000).toISOString()}) — pasar baru tidak dibuka pada putaran ini`;
+      console.log(reason);
+      appendEvidence({
+        type: "skipped-open",
+        ts: new Date().toISOString(),
+        reason,
+        marketPda: state.lastMarket.pda,
+        endTsUnix: state.lastMarket.endTsUnix,
+        network: "devnet",
+      });
+      const dashStatus = rebuildDashboardAndPush(roundLabel);
+      const solFinal = (await conn.getBalance(kp.publicKey)) / LAMPORTS_PER_SOL;
+      const usdcFinal = await usdcBalance(conn, kp.publicKey);
+      console.log("=== RINGKASAN PUTARAN ===");
+      console.log("resolve sebelumnya : tidak ada (pasar belum berakhir)");
+      console.log("pasar baru         : TIDAK DIBUKA (pasar sebelumnya belum berakhir)");
+      console.log(`saldo akhir        : ${solFinal.toFixed(4)} SOL · ${usdcFinal} mUSDC`);
+      console.log(`dashboard          : ${dashStatus}`);
+      return;
+    }
   }
 
   // --- (c) cek saldo + faucet bila perlu ---
