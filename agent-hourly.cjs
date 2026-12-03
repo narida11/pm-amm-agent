@@ -1,3 +1,10 @@
+// Muat .env lokal (RPC_URL Helius dsb.) bila ada — tanpa dependensi dotenv.
+// Berkas .env tidak ikut ter-commit (ada di .gitignore dan tidak masuk daftar git add).
+try { const _fs = require("node:fs"), _p = require("node:path");
+  for (const _line of _fs.readFileSync(_p.join(__dirname, ".env"), "utf8").split("\n")) {
+    const _m = _line.match(/^\s*([A-Z_]+)\s*=\s*(.+?)\s*$/); if (_m && !process.env[_m[1]]) process.env[_m[1]] = _m[2];
+  } } catch {}
+
 // agent-hourly.cjs — ORKESTRATOR putaran jam-jaman agen "Agen Bukti" pm-AMM (devnet).
 //
 // Satu perintah = satu putaran lengkap:
