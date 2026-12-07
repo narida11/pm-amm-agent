@@ -46,21 +46,49 @@
 
   <h2>Agent balance (live at generation time)</h2>
   <div class="grid">
-    <div><span class="label">SOL (devnet)</span><strong>0.8343 SOL</strong></div>
-    <div><span class="label">mUSDC (mock USDC, devnet)</span><strong>896.95 mUSDC</strong></div>
+    <div><span class="label">SOL (devnet)</span><strong>0.8050 SOL</strong></div>
+    <div><span class="label">mUSDC (mock USDC, devnet)</span><strong>896.90 mUSDC</strong></div>
   </div>
 
   <h2>Markets created by the agent</h2>
   <section class="card">
   <div class="cardhead">
-    <h3>SOL &gt; $65 pada 09:21 WIB</h3>
+    <h3>SOL &gt; $65 pada 11:21 WIB</h3>
     <span class="status live">Live</span>
   </div>
-  <p class="pda"><a href="https://explorer.solana.com/address/4K3crheGCqPpMUcx4iwN16Y2LcaCFSZ7ehSC5GzbtV6x?cluster=devnet">4K3crheGCqPpMUcx4iwN16Y2LcaCFSZ7ehSC5GzbtV6x</a> · market id 98464304694397</p>
+  <p class="pda"><a href="https://explorer.solana.com/address/8c4Lapm7ekg4D7gH4GaqcsE21jMpj6DkovpwWXYvv4dn?cluster=devnet">8c4Lapm7ekg4D7gH4GaqcsE21jMpj6DkovpwWXYvv4dn</a> · market id 146141929111390</p>
   <div class="grid">
     <div><span class="label">Market YES price (from on-chain reserves)</span><strong>0.53%</strong></div>
     <div><span class="label">Agent fair value</span><strong>0.000%</strong></div>
     <div><span class="label">Difference (market − fair value)</span><strong>+0.53 pts</strong></div>
+    <div><span class="label">Seed price</span><strong>1.00%</strong></div>
+  </div>
+  <p class="times">Opened 07/12/2026, 10:21:48 WIB · Ends 07/12/2026, 11:21:46 WIB</p>
+  <div class="evidence">
+    <h4>Evidence behind the agent's decision</h4>
+    <ul>
+      <li>Spot SOL at decision time: <strong>$61.5</strong> (source: coingecko)</li>
+      <li>Realised volatility σ: <strong>88.14% annualised</strong> from 30 daily closes (source: kraken-ohlc-1440)</li>
+      <li>d = ln(61.5/65) / (σ·√T) = <strong>-5.8774</strong> → fair value Φ(d) = <strong>0.000%</strong></li>
+      <li>Market opened at 1.00% (seed 100 bps, clamped to the program minimum of 100 bps because the fair value of 0 bps is below the allowed seed range)</li>
+      <li>Action: create_market(seed 100 bps, clamped dari nilai wajar 0 bps); swap koreksi usdcToNo 5 mUSDC melawan mispricing</li>
+      <li>Correction trade: 5 mUSDC → NO; market price after the trade: 0.53%</li>
+      <li>Decision logged 7/12/2026, 10.21.41 WIB in <code>evidence-log.jsonl</code></li>
+    </ul>
+  </div>
+  
+  <p><a class="trade" href="https://pm-amm-devnet.vercel.app" target="_blank" rel="noopener">Trade on the pm-AMM app →</a></p>
+</section>
+<section class="card">
+  <div class="cardhead">
+    <h3>SOL &gt; $65 pada 09:21 WIB</h3>
+    <span class="status ended">Resolved</span>
+  </div>
+  <p class="pda"><a href="https://explorer.solana.com/address/4K3crheGCqPpMUcx4iwN16Y2LcaCFSZ7ehSC5GzbtV6x?cluster=devnet">4K3crheGCqPpMUcx4iwN16Y2LcaCFSZ7ehSC5GzbtV6x</a> · market id 98464304694397</p>
+  <div class="grid">
+    <div><span class="label">Market YES price (from on-chain reserves)</span><strong>50.00%</strong></div>
+    <div><span class="label">Agent fair value</span><strong>0.000%</strong></div>
+    <div><span class="label">Difference (market − fair value)</span><strong>+50.00 pts</strong></div>
     <div><span class="label">Seed price</span><strong>1.00%</strong></div>
   </div>
   <p class="times">Opened 07/12/2026, 08:21:49 WIB · Ends 07/12/2026, 09:21:48 WIB</p>
@@ -76,7 +104,14 @@
       <li>Decision logged 7/12/2026, 08.21.42 WIB in <code>evidence-log.jsonl</code></li>
     </ul>
   </div>
-  
+  <div class="evidence">
+    <h4>Final result — resolved &amp; claimed</h4>
+    <ul>
+      <li>Outcome: <strong>NO wins</strong> — SOL settled at <strong>$61.94</strong> vs strike $65 (Kraken SOLUSD OHLC 1m candle 2026-12-07T02:21:00.000Z: open 61.78, high 62.04, low 61.75, close 61.94)</li>
+      <li>Agent put in 55 mUSDC (LP seed + correction trade) and recovered <strong>54.89999899999998 mUSDC</strong> → realised PnL <strong>-0.10000100000002021 mUSDC</strong></li>
+      <li>Resolution tx: <a href="https://explorer.solana.com/tx/586CGD8paem13a3mkLD97TAR8biaonSY4w3ZwzmxNKLFpBWY7fCx7cJifxDmsjudSSzn9vZawt1fuANdwiaSG5WR?cluster=devnet">586CGD8paem1…</a> · Claim tx: <a href="https://explorer.solana.com/tx/4kevyw7TDVvdFWGTFWoff4FH7yBoJ2jcuJYvqdYW8SbBLJmwz6bGtnNe9ULB3ikAKDraFHZU6HffZe9PjvaiQyrB?cluster=devnet">4kevyw7TDVvd…</a></li>
+    </ul>
+  </div>
   <p><a class="trade" href="https://pm-amm-devnet.vercel.app" target="_blank" rel="noopener">Trade on the pm-AMM app →</a></p>
 </section>
 <section class="card">
@@ -2631,7 +2666,7 @@
   <div class="warn"><strong>Honest limits.</strong> This is a devnet proof of concept: pm-AMM market resolution is still centralised, the program is unaudited, and all funds here are test funds. A 1-hour horizon with $5 strike steps makes fair values extreme (≈0% or ≈100%) most of the time — a 24-hour horizon is being evaluated for livelier markets. Any mainnet step, if it happens at all, will be deliberately small.</div>
 
   <footer>
-    Generated 07/12/2026, 09:21:34 WIB by <code>build-dashboard.cjs</code> from live devnet reads + <code>evidence-log.jsonl</code>. Rebuild any time with <code>node build-dashboard.cjs</code>.<br>
+    Generated 07/12/2026, 10:22:06 WIB by <code>build-dashboard.cjs</code> from live devnet reads + <code>evidence-log.jsonl</code>. Rebuild any time with <code>node build-dashboard.cjs</code>.<br>
     Hackathon: Solana Foundation “Perps and Prediction Markets” — Concept A, Agen Bukti pm-AMM. Source: <a href="https://github.com/narida11/pm-amm-agent">github.com/narida11/pm-amm-agent</a>
   </footer>
 </main>
