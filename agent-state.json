@@ -1,14 +1,8 @@
 {
   "lastMarket": {
-    "pda": "HeSxwrzvQzwLpLtPwRqo4fFc2mpSsAoheeWv5yj77AjD",
-    "strike": 60,
-    "endTsUnix": 1796714510,
-    "resolved": true,
-    "resolution": {
-      "outcome": "no",
-      "settlingPrice": 59.2,
-      "pnlMUsdc": -9.999999974752427e-7,
-      "resolvedAt": "2026-12-08T08:21:42.976Z"
-    }
+    "pda": "GcgeW8LvCPdWXoTheyVmMApDT2S5d18kUi7MxwQspTwX",
+    "strike": 65,
+    "endTsUnix": 1796725294,
+    "resolved": false
   }
 }
